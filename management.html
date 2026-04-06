@@ -9,6 +9,116 @@
     <link rel="icon" href="img/core-img/favicon.ico">
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="css/custom-override.css">
+  <style>
+:root {
+    --ve-navy: #1a2f4b;
+    --ve-gold: #d4a017;
+}
+
+.pc-widget-container {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    z-index: 9999;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.pc-floating-btn {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    transition: transform 0.3s ease;
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.pc-floating-btn:hover { transform: scale(1.1); }
+
+.pc-whatsapp { background-color: #25D366; }
+.pc-chatbot-toggle { background-color: var(--ve-navy); border: 2px solid var(--ve-gold); }
+
+.pc-floating-btn img { width: 30px; height: 30px; }
+
+/* Chat Window Styling */
+.pc-chat-window {
+    position: fixed;
+    bottom: 100px;
+    right: 20px;
+    width: 320px;
+    height: 450px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    display: none; /* Initially Hidden */
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid #ddd;
+}
+
+.pc-chat-header {
+    background: var(--ve-navy);
+    color: white;
+    padding: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 3px solid var(--ve-gold);
+}
+
+.pc-header-info span { font-size: 11px; display: block; opacity: 0.8; }
+
+.pc-chat-body {
+    flex: 1;
+    padding: 15px;
+    overflow-y: auto;
+    background: #f9f9f9;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.msg {
+    padding: 10px 14px;
+    border-radius: 15px;
+    font-size: 14px;
+    max-width: 80%;
+}
+
+.bot-msg { background: #e0e0e0; align-self: flex-start; color: #333; }
+.user-msg { background: var(--ve-navy); color: white; align-self: flex-end; }
+
+.pc-chat-footer {
+    padding: 10px;
+    display: flex;
+    border-top: 1px solid #eee;
+}
+
+.pc-chat-footer input {
+    flex: 1;
+    border: 1px solid #ddd;
+    padding: 8px;
+    border-radius: 4px;
+    outline: none;
+}
+
+.pc-chat-footer button {
+    background: var(--ve-gold);
+    color: white;
+    border: none;
+    padding: 0 15px;
+    margin-left: 5px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+</style>
 </head>
 <body>
     <div class="preloader d-flex align-items-center justify-content-center">
@@ -467,5 +577,72 @@ document.addEventListener("DOMContentLoaded", function () {
     <script src="js/plugins/plugins.js"></script>
     <script src="js/active.js"></script>
     <script src="js/PAREKH CHAMBER OF TEXTILE.js"></script>
+<div class="pc-widget-container">
+    <a href="https://wa.me/91XXXXXXXXXX" target="_blank" class="pc-floating-btn pc-whatsapp" title="Chat on WhatsApp">
+        <img src="https://cdn-icons-png.flaticon.com/512/733/733585.png" alt="WhatsApp">
+    </a>
+
+    <button class="pc-floating-btn pc-chatbot-toggle" onclick="toggleChat()">
+        <img src="https://cdn-icons-png.flaticon.com/512/8943/8943377.png" alt="Chatbot">
+    </button>
+
+    <div class="pc-chat-window" id="pcChatWindow">
+        <div class="pc-chat-header">
+            <div class="pc-header-info">
+                <strong>PAREKH CHAMBER OF TEXTILE</strong>
+                <span>Legal Assistant (Online)</span>
+            </div>
+            <button onclick="toggleChat()" style="background:none; border:none; color:white; cursor:pointer; font-size:20px;">&times;</button>
+        </div>
+        <div class="pc-chat-body" id="chatBody">
+            <div class="msg bot-msg">Welcome to PAREKH CHAMBER OF TEXTILE. How can we assist you with your legal inquiries today?</div>
+        </div>
+        <div class="pc-chat-footer">
+            <input type="text" id="userInput" placeholder="Type your message..." onkeypress="handleKey(event)">
+            <button onclick="sendMessage()">➤</button>
+        </div>
+    </div>
+</div>
+
+
+<script>
+function toggleChat() {
+    const chatWin = document.getElementById('pcChatWindow');
+    chatWin.style.display = (chatWin.style.display === 'flex') ? 'none' : 'flex';
+}
+
+function handleKey(event) {
+    if (event.key === "Enter") sendMessage();
+}
+
+function sendMessage() {
+    const input = document.getElementById('userInput');
+    const body = document.getElementById('chatBody');
+    const text = input.value.trim();
+
+    if (text === "") return;
+
+    // Add User Message
+    body.innerHTML += `<div class="msg user-msg">${text}</div>`;
+    input.value = "";
+
+    // Bot Logic
+    setTimeout(() => {
+        let reply = "Thank you for contacting Parekh Chambers. Our team will review your query and get back to you shortly. Would you like to schedule a consultation?";
+        
+        const lowText = text.toLowerCase();
+        if (lowText.includes("hello") || lowText.includes("hi")) {
+            reply = "Hello! Welcome to Parekh Chambers. How can we help you with our legal services today?";
+        } else if (lowText.includes("appointment") || lowText.includes("book")) {
+            reply = "To book an appointment, please leave your phone number or call us directly via the WhatsApp button.";
+        } else if (lowText.includes("service") || lowText.includes("do")) {
+            reply = "We specialize in Corporate Law, Litigation, and Legal Consulting. Which area are you interested in?";
+        }
+
+        body.innerHTML += `<div class="msg bot-msg">${reply}</div>`;
+        body.scrollTop = body.scrollHeight; // Auto scroll to bottom
+    }, 800);
+}
+</script>
 </body>
 </html>
